@@ -1,12 +1,12 @@
 # luci-app-airoha-npu
 
-Real-time monitoring and management dashboard for the Airoha AN7581 and AN7583 SoCs on OpenWrt. Covers NPU offload, CPU frequency, WiFi band health, Frame Engine internals, and PPE flow tables.
+Real-time monitoring and management dashboard for the Airoha AN7581 and AN7583 SoCs on OpenWrt. Covers NPU offload, CPU frequency and temperature, the wireless hardware the board actually carries, Frame Engine internals, and PPE flow tables.
 
 **[Download](https://github.com/rchen14b/luci-app-airoha-npu/releases/latest)**
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%2B-brightgreen.svg)
-![Version](https://img.shields.io/badge/version-1.0.2-orange.svg)
+![Version](https://img.shields.io/badge/version-1.1.0-orange.svg)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow?style=flat&logo=buy-me-a-coffee)](https://buymeacoffee.com/rchen14b)
 
 ## Screenshots
@@ -26,25 +26,27 @@ Real-time monitoring and management dashboard for the Airoha AN7581 and AN7583 S
 - Current frequency display with visual bar graph
 - Governor selection (performance, ondemand, schedutil, etc.)
 - Max frequency selection from available OPP entries
+- CPU temperature, from the first thermal zone whose name matches `cpu` / `soc` / `core`, falling back to zone 0
 - Direct PLL overclock control (500-1600 MHz by default; the ceiling is `AIROHA_OC_MAX_MHZ` in the rpcd backend, and the page reads it rather than keeping its own copy) with hardware register programming
 - Overclock detection and warning for unstable frequencies
+- Board identity: the model from `/proc/device-tree/compatible` through `boards.sh`, with the raw compatible string next to it
 
 ### NPU & Offload Engine
 - NPU firmware version (TLB format), clock frequency, core count
 - NPU load status (active/inactive) and reserved memory regions
-- WiFi token pool health indicator with in-flight count
 - PPE flow offload summary (bound / total entries)
-- Per-band WiFi status cards (2.4 GHz, 5 GHz, 6 GHz):
+- One card per radio, enumerated from `/sys/class/ieee80211` and placed in a band by its **carrier frequency**, not by its phy number:
+  - 2.4 GHz / 5 GHz / 6 GHz, channel, width and TX power
   - Client count and link health indicator (Good / Fair / Poor)
-  - NPU vs DMA path badge
   - TX retry rate percentage with color-coded thresholds
+  - NPU vs DMA path badge, only when the vendor token pool reports that band
+  - Interface names (`phyX-apN`) in the card's tooltip
+
+  Nothing here is hardcoded to a chipset: `mt7915e` (MT7916), `mt7996e` (MT7996), `ath11k` and anything else mac80211-based all show up, and a wired-only board shows no cards at all.
 
 ### Frame Engine Visualization
 - **PSE Shared Buffer** usage bar (congestion indicator)
-- **GDM port cards** with live TX/RX packet counters and drop counts:
-  - GDM1: Internal Switch (1G LAN3/4)
-  - GDM2: WAN (USXGMII 10G)
-  - GDM4: LAN2 (USXGMII 10G)
+- **GDM port cards** with live TX/RX packet counters and drop counts. The subtitle is whatever `boards.sh` says the port is, and **nothing at all when it does not know**: a wrong label is worse than a bare `GDM2`
 - **CDM offload ratio** bars — HW-forwarded (PPE) vs CPU-path packets
 - **PSE Port Queue Status** grid (P0-P9) with IQ/OQ queue depths and drop counts
 
@@ -63,10 +65,24 @@ Real-time monitoring and management dashboard for the Airoha AN7581 and AN7583 S
 - Airoha target (`@TARGET_airoha`); the overclock control needs AN7581 or AN7583, which it detects from the device tree, and refuses to write anything on an unrecognised SoC
 - Optional: register access for the Frame Engine section and the CPU overclock, which needs two things a default build does not have: the busybox `devmem` applet (`CONFIG_BUSYBOX_CONFIG_DEVMEM=y`) and a kernel with `/dev/mem` (`CONFIG_KERNEL_DEVMEM=y`). Both are build-time options, so installing the package alone does not enable those two parts
 - Optional: PPE debugfs (`/sys/kernel/debug/ppe/entries`) for the flow offload table
-- Optional: WiFi token_info debugfs for per-band WiFi stats (`/sys/kernel/debug/ieee80211/phy0/mt76/token_info`)
+- Optional: `iw` plus at least one phy under `/sys/class/ieee80211` for the per-radio cards. Every mac80211 driver works; the vendor `mt76` `token_info` patch, when present, adds the NPU/DMA badge and nothing else
 - Optional: [air_tools](https://github.com/merbanan/air_tools) scripts for additional Frame Engine debugging
 
 A missing source costs its own section; the rest of the page still renders.
+
+## Supported boards
+
+`root/usr/share/luci-app-airoha-npu/boards.sh` maps `/proc/device-tree/compatible` to a model name and, per GDM port, to a port label. The lookup is a plain `case`, so adding a board is one line and needs no code change.
+
+| Compatible | Model | Notes |
+|------------|-------|-------|
+| `fiberhome,hg5585f-cu` | FiberHome HG5585F CU | 2.4 + 5 GHz (MT7916), 2.5G LAN |
+| `fiberhome,hg5585f-ct` | FiberHome HG5585F CT | same board, CT SKU |
+| `h3c,hm2004-du` | H3C HM2004-DU | FTTR topology (`fttr0-16`, `molt_omci`, `br-tr069`) |
+
+Any other board still works: the model row says `Unrecognised` and prints the raw compatible string, and the GDM cards drop their subtitles. **The GDM port labels are deliberately empty**: which GDM is the WAN and which is LAN1-4 differs per board, and guessing it from the register map has been wrong before. They are filled in from a traffic test — plug one port at a time, run `iperf3`, and watch the counters on this page.
+
+`/tmp/sysinfo/model` is not used for identification: it is a vendor string that changes with the SKU while the compatible string stays put.
 
 ## Installation
 
@@ -123,6 +139,7 @@ echo "src-link airoha $HOME/openwrt-feeds" >> feeds.conf
 ```sh
 # Copy files to router
 scp root/usr/libexec/rpcd/luci.airoha_npu root@router:/usr/libexec/rpcd/
+scp -r root/usr/share/luci-app-airoha-npu root@router:/usr/share/
 scp root/usr/share/luci/menu.d/luci-app-airoha-npu.json root@router:/usr/share/luci/menu.d/
 scp root/usr/share/rpcd/acl.d/luci-app-airoha-npu.json root@router:/usr/share/rpcd/acl.d/
 scp htdocs/luci-static/resources/view/airoha_npu/status.js root@router:/www/luci-static/resources/view/airoha_npu/
@@ -130,6 +147,10 @@ scp htdocs/luci-static/resources/view/airoha_npu/status.js root@router:/www/luci
 # Set permissions and restart
 ssh root@router 'chmod +x /usr/libexec/rpcd/luci.airoha_npu && /etc/init.d/rpcd restart'
 ```
+
+The backend runs under `#!/bin/sh` on the router's own ash, so the copies have
+to keep LF line endings: a CRLF checkout produces `: not found` on the shebang
+and the same empty page as a non-executable plugin.
 
 ## Troubleshooting
 
@@ -145,13 +166,30 @@ registered:
 ls -l /usr/libexec/rpcd/luci.airoha_npu       # must be -rwxr-xr-x
 chmod 755 /usr/libexec/rpcd/luci.airoha_npu   # if it is not
 /etc/init.d/rpcd reload
-ubus -v list luci.airoha_npu                  # must list the 7 methods
+ubus -v list luci.airoha_npu                  # must list the 8 methods
 ```
 
 If `ubus -v list` prints `"getStatus":{}` and friends, the backend is fine and
 an empty field means the data source itself is missing on that build (see
 Requirements) — for example a missing cpufreq policy or a kernel without the
 `airoha-npu` driver.
+
+### The package will not install
+
+Both formats are `Architecture: all` and contain only shell, JavaScript and
+compiled catalogs, so nothing is tied to a kernel or an ABI. What *is* tied to
+the firmware is the package manager:
+
+```sh
+apk --version      # apk-tools 3.x → use the .apk
+opkg --version     # opkg         → use the .ipk
+```
+
+A `.apk` built by the snapshot SDK carries no version pin beyond
+`Depends: luci-base`, so it installs on any apk-based LuCI of the same major
+version. `apk add --allow-untrusted` is needed because the package is not in a
+signed repository; if `apk` refuses it, install the `.ipk` instead after
+checking that the firmware really is opkg-based.
 
 ## Translations
 
@@ -222,8 +260,12 @@ fails if a format specifier in a translation does not match its `msgid`.
 | CPU frequency | `/sys/devices/system/cpu/cpufreq/policy0/` | Yes |
 | Overclock PLL | `devmem` registers, per SoC: AN7581 0x1fa202b4/0x1fa202b8, AN7583 0x1fa202ac/0x1fa202b0/0x1fa202b8 | devmem |
 | PPE entries | `/sys/kernel/debug/ppe/{entries,bind}` | Optional |
-| WiFi token pool | `/sys/kernel/debug/ieee80211/phy0/mt76/token_info` | Optional |
+| Radios / bands | `/sys/class/ieee80211/phy*` + `iw dev <iface> info` (carrier frequency decides the band) | Optional |
+| Radio → interface map | `readlink /sys/class/net/<iface>/phy80211` (not `readlink -f`, which resolves paths that do not exist and turns `eth0` into a phy) | Optional |
+| WiFi token pool | `/sys/kernel/debug/ieee80211/phy*/mt76/token_info` | Optional |
 | WiFi station stats | `iw dev <iface> station dump` | Optional |
+| CPU temperature | `/sys/class/thermal/thermal_zone*/{type,temp}` | Optional |
+| Board model | `/proc/device-tree/compatible` → `boards.sh` | Optional |
 | Frame Engine (GDM/CDM/PSE) | `devmem` registers (0x1fb50xxx-0x1fb53xxx) | devmem |
 
 ## Project Structure
@@ -248,29 +290,62 @@ luci-app-airoha-npu/
 │       ├── libexec/rpcd/
 │       │   └── luci.airoha_npu                       # RPC backend (shell)
 │       └── share/
+│           ├── luci-app-airoha-npu/
+│           │   └── boards.sh                          # compatible → model, GDM labels
 │           ├── luci/menu.d/
 │           │   └── luci-app-airoha-npu.json          # Menu config
 │           └── rpcd/acl.d/
 │               └── luci-app-airoha-npu.json          # ACL permissions
 ├── scripts/
 │   └── gen-po.py                                     # catalog generator / check
-├── screenshots/
-└── FIXES.md                                          # what was fixed, and how to verify
+└── screenshots/
 ```
 
 ## RPC Methods
 
 | Method | Description | Parameters |
 |--------|-------------|------------|
-| `getStatus` | NPU, CPU, PPE summary | — |
+| `getStatus` | NPU, CPU, PPE summary, temperature, board | — |
 | `getPpeEntries` | PPE flow table (first 100) | — |
-| `getTokenInfo` | WiFi token pool & station stats | — |
+| `getWifiInfo` | Radios found under `/sys/class/ieee80211`, one record per band, plus the token pool when present | — |
+| `getTokenInfo` | Deprecated alias of `getWifiInfo`, kept so an older view keeps working | — |
 | `getFrameEngine` | PSE/GDM/CDM register counters | — |
 | `setGovernor` | Change CPU governor | `governor` |
 | `setMaxFreq` | Set CPU max frequency | `freq` (kHz) |
 | `setOverclock` | Direct PLL frequency set | `freq_mhz` |
 
 ## Version History
+
+### v1.1.0
+- **Board identification.** The model now comes from
+  `/proc/device-tree/compatible` through a new `boards.sh`, and the raw
+  compatible string is shown next to it. `/tmp/sysinfo/model` is a vendor
+  string that changes with the SKU and was never a reliable identity
+- **CPU temperature** in the frequency table, from the thermal zone whose name
+  matches `cpu` / `soc` / `core` rather than from a hardcoded `zone0`
+- **The wireless section was rewritten around what the hardware reports.**
+  It used to read `mt76`'s `token_info` in `/sys/kernel/debug`, which is a
+  vendor patch for the AN7581 + MT7996 combination and exists in no upstream
+  `openwrt/mt76` tree — on an MT7916 board there is no such node, so the
+  section was empty. It now enumerates `/sys/class/ieee80211`, maps each phy to
+  its interfaces with `readlink`, derives the band from the carrier frequency
+  (one wiphy per band, phy order is probe order) and reports channel, width,
+  TX power, stations and retries per band. Works with any mac80211 driver and
+  disappears entirely on a board without radios
+- **GDM labels no longer hardcoded.** `GDM1: Internal Switch (1G LAN3/4)` and
+  friends were one board's wiring printed as if it were the SoC's; they now
+  come from `boards.sh` and are omitted when it does not know the board
+- **Register access hardened.** Every `devmem` read goes through a helper that
+  tells "cannot read" from "reads 0"; a failed read now aborts the operation
+  instead of being silently treated as zero. `setOverclock` snapshots all six
+  PLL registers first, restores them on every failure path, verifies the write
+  by reading it back, and reports whether the restore itself succeeded
+- **NPU core count** is read from the driver instead of printing a fixed
+  "8x RISC-V", which was the W1700K's firmware rather than a fact about the SoC
+- ACL gains `getWifiInfo`; `getTokenInfo` stays as an alias
+- Catalogs regenerated: `CPU Temperature`, `Board`, `Unrecognised`,
+  `Unknown band`, `%d RISC-V cores via PCIe RAM` added, the four hardcoded
+  GDM label strings dropped
 
 ### v1.0.2
 - Releases now ship **both** `.apk` (OpenWrt 25.12+) and `.ipk` (24.10 and

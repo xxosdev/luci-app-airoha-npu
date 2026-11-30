@@ -14,149 +14,157 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:393
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:424
 msgid "%d MHz is above %d MHz, which is as far as this has been tested. The "
 "board may run unstable or stop responding until it is power cycled."
 msgstr "%d MHz 高于本功能已测试的 %d MHz 上限。主板可能运行不稳定或停止响应，需断电重启才能恢复。"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:130
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:246
+msgid "%d RISC-V cores via PCIe RAM"
+msgstr "%d 个 RISC-V 核心（经 PCIe 内存）"
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:153
 msgid "%d sta"
 msgstr "%d 个终端"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:263
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:294
 msgid "%d used / %d free (%s%%)"
 msgstr "已用 %d / 空闲 %d (%s%%)"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:510
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:550
 msgid "%s (%d regions)"
 msgstr "%s（%d 个区域）"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:508
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:548
 msgid "%s | %s | %d cores"
 msgstr "%s | %s | %d 核"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:215
-msgid "8x RISC-V via PCIe RAM"
-msgstr "8 个 RISC-V 核心（经 PCIe 内存）"
-
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:213
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:505
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:540
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:241
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:545
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:581
 msgid "Active"
 msgstr "活跃"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:505
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:540
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:545
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:581
 msgid "Active (%s)"
 msgstr "活跃 (%s)"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:484
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:515
 msgid "Airoha SoC Status"
 msgstr "Airoha SoC 状态"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:415
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:438
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:446
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:469
 msgid "Apply"
 msgstr "应用"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:405
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:436
 msgid "Applying..."
 msgstr "正在应用…"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:116
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:72
 msgid "Band %d"
 msgstr "频段 %d"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:230
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:529
+msgid "Board"
+msgstr "机型"
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:261
 msgid "Bound"
 msgstr "已绑定"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:494
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:526
 msgid "CPU Cores"
 msgstr "CPU 核心"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:277
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:308
 msgid "CPU DMA 1"
 msgstr "CPU DMA 1"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:278
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:309
 msgid "CPU DMA 2"
 msgstr "CPU DMA 2"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:488
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:519
 msgid "CPU Frequency"
 msgstr "CPU 频率"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:410
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:522
+msgid "CPU Temperature"
+msgstr "CPU 温度"
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:441
 msgid "CPU set to %d MHz"
 msgstr "CPU 已设为 %d MHz"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:181
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:207
 msgid "CPU: %s"
 msgstr "CPU：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:395
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:426
 msgid "Cancel"
 msgstr "取消"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:392
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:423
 msgid "Confirm overclock"
 msgstr "确认超频"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:397
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:428
 msgid "Continue"
 msgstr "继续"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:350
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:381
 msgid "Could not set the governor: %s"
 msgstr "无法设置 CPU 调度器：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:371
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:402
 msgid "Could not set the maximum frequency: %s"
 msgstr "无法设置最大频率：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:490
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:521
 msgid "Current Frequency"
 msgstr "当前频率"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:441
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:472
 msgid "Direct PLL write, %d-%d MHz. Tested up to %d MHz."
 msgstr "直接写入 PLL，%d-%d MHz，最高已测试至 %d MHz。"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:202
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:230
 msgid "Drop %s"
 msgstr "丢弃 %s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:348
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:369
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:379
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:400
 msgid "Error: %s"
 msgstr "错误：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:564
 msgid "Ethernet"
 msgstr "以太网"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:408
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:439
 msgid "Failed: %s"
 msgstr "失败：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:106
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:112
 msgid "Fair"
 msgstr "一般"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:507
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:547
 msgid "Firmware / Clock / Cores"
 msgstr "固件 / 时钟 / 核心"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:514
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:554
 msgid "Frame Engine"
 msgstr "帧引擎"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:106
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:112
 msgid "Good"
 msgstr "良好"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:491
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
 msgid "Governor"
 msgstr "调度器"
 
@@ -164,129 +172,124 @@ msgstr "调度器"
 msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
 msgstr "授予访问 Airoha SoC 状态（NPU + CPU + 超频）的权限"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:176
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:202
 msgid "HW Offload: %s%%"
 msgstr "硬件卸载：%s%%"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:182
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:208
 msgid "HWF: %s"
 msgstr "HWF：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:104
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:110
 msgid "Idle"
 msgstr "空闲"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:563
 msgid "Index"
 msgstr "索引"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:271
-msgid "Internal Switch (1G LAN3/4)"
-msgstr "内部交换机（1G LAN3/4）"
-
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:273
-msgid "LAN2 (USXGMII 10G)"
-msgstr "LAN2（USXGMII 10G）"
-
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:217
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:248
 msgid "Manages:"
 msgstr "管理："
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:492
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
 msgid "Max Frequency"
 msgstr "最大频率"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:311
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:344
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:357
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:508
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:508
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:67
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:342
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:375
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:388
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:522
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:548
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:548
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:576
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:75
 msgid "N/A"
 msgstr "无"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:501
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:541
 msgid "NPU & Offload Engine"
 msgstr "NPU 与卸载引擎"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:503
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:543
 msgid "NPU Status"
 msgstr "NPU 状态"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:564
 msgid "New Flow"
 msgstr "新流"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:103
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:108
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:109
 msgid "No clients"
 msgstr "无客户端"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:506
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:540
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:546
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:581
 msgid "Not Active"
 msgstr "未运行"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:423
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:454
 msgid "Not available: unrecognised SoC"
 msgstr "不可用：无法识别的 SoC"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:213
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:241
 msgid "Off"
 msgstr "关闭"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:564
 msgid "Original Flow"
 msgstr "原始流"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:493
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:525
 msgid "Overclock"
 msgstr "超频"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:412
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:443
 msgid "Overclock request failed: %s"
 msgstr "超频请求失败：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:197
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:225
 msgid "P7 WiFi DMA"
 msgstr "P7 WiFi DMA"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:225
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:256
 msgid "PPE Engines"
 msgstr "PPE 引擎"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:520
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:560
 msgid "PPE Flow Offload Entries"
 msgstr "PPE 流卸载表项"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:218
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:249
 msgid "PPE init, WDMA rings, flow stats"
 msgstr "PPE 初始化、WDMA 环、流统计"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:287
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:318
 msgid "PSE Port Queue Status"
 msgstr "PSE 端口队列状态"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:262
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:293
 msgid "PSE Shared Buffer"
 msgstr "PSE 共享缓冲区"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:106
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:112
 msgid "Poor"
 msgstr "较差"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:155
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:181
 msgid "RX"
 msgstr "接收"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:159
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:185
 msgid "RX Drop"
 msgstr "接收丢弃"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:509
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:549
 msgid "Reserved Memory"
 msgstr "保留内存"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:495
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:527
 msgid "SoC"
 msgstr "SoC"
 
@@ -294,43 +297,47 @@ msgstr "SoC"
 msgid "SoC Status"
 msgstr "SoC 状态"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:563
 msgid "State"
 msgstr "状态"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:154
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:180
 msgid "TX"
 msgstr "发送"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:157
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:183
 msgid "TX Drop"
 msgstr "发送丢弃"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:183
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:209
 msgid "TX: %s"
 msgstr "发送：%s"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:433
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:464
 msgid "The frequency must be between %d and %d MHz"
 msgstr "频率必须在 %d 到 %d MHz 之间"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:234
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:265
 msgid "Total"
 msgstr "总计"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:563
 msgid "Type"
 msgstr "类型"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:379
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:410
 msgid "Unknown"
 msgstr "未知"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:272
-msgid "WAN (USXGMII 10G)"
-msgstr "WAN（USXGMII 10G）"
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:72
+msgid "Unknown band"
+msgstr "未知频段"
 
-#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:138
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:531
+msgid "Unrecognised"
+msgstr "未识别"
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:161
 msgid "devmem is not available on this build"
 msgstr "此固件未提供 devmem"
 

@@ -12,7 +12,7 @@
 
 include $(TOPDIR)/rules.mk
 
-PKG_VERSION:=1.0.2
+PKG_VERSION:=1.1.0
 PKG_RELEASE:=1
 
 PKG_LICENSE:=Apache-2.0
@@ -23,12 +23,14 @@ LUCI_MAINTAINER:=Ryan Chen <rchen14b@gmail.com>
 LUCI_URL:=https://github.com/rchen14b/luci-app-airoha-npu
 LUCI_DESCRIPTION:=Status page for Airoha EN7581 and AN7583 SoCs: NPU state and \
 	reserved memory, the Frame Engine port counters and PSE queues, the PPE \
-	flow offload table, plus CPU frequency, governor and direct PLL overclock. \
-	The Frame Engine section and the overclock control read and write registers \
-	through the busybox devmem applet (CONFIG_BUSYBOX_CONFIG_DEVMEM), which is \
-	not enabled in a default build; without it the rest of the page still works. \
-	The PPE table needs CONFIG_KERNEL_DEBUG_FS and the WiFi queue view needs the \
-	mt76 debugfs nodes.
+	flow offload table, CPU frequency, temperature and governor with direct PLL \
+	overclock, plus a per-band view of whatever wireless hardware the board \
+	carries. The Frame Engine section and the overclock control read and write \
+	registers through the busybox devmem applet (CONFIG_BUSYBOX_CONFIG_DEVMEM), \
+	which is not enabled in a default build; without it the rest of the page \
+	still works. The PPE table needs CONFIG_KERNEL_DEBUG_FS. The wireless \
+	section enumerates /sys/class/ieee80211 generically, so it works with any \
+	mac80211 driver (mt76, ath11k, ...) and hides itself on wired-only boards.
 LUCI_DEPENDS:=+luci-base @TARGET_airoha
 
 # rpcd execs /usr/libexec/rpcd/luci.airoha_npu directly and luci.mk installs

@@ -32,11 +32,25 @@ jobs:
       - name: 校验语言文件
         run: python3 scripts/gen-po.py --check
 
+      # shell 语法错和 JS 语法错在路由器上都表现为「页面空白、ubus 无方法」，
+      # 在编译前拦下来最省事：status.js 少一个右括号，整套包就是白的。
+      - name: 静态检查（shell + JS）
+        run: |
+          set -euo pipefail
+          for f in root/usr/libexec/rpcd/luci.airoha_npu \
+                   root/usr/share/luci-app-airoha-npu/boards.sh; do
+            test -f "$f" || { echo "缺少文件: $f" >&2; exit 1; }
+            sh -n "$f" || { echo "shell 语法错误: $f" >&2; exit 1; }
+            echo "ok $f"
+          done
+          node --check htdocs/luci-static/resources/view/airoha_npu/status.js
+          echo "ok status.js"
+
       # rpcd 直接 exec 这个脚本，luci.mk 又用 `cp -pR` 装 root/，所以检出时的权限
       # 就是最终进包里的权限。Windows 上改完再提交，git 只记录可执行位、NTFS 又没有
       # 这一位，很容易被刷回 100644；那样装到路由器上 rpcd 执行不了，页面会全空
-      # （见 FIXES.md 第三节）。这里在 CI 内先 chmod 兜住，保证产物是对的，
-      # 同时告警提醒把仓库里的模式也修掉，不要长期依赖这个兜底。
+      # （见 README 的 Troubleshooting 一节）。这里在 CI 内先 chmod 兜住，保证产物是
+      # 对的，同时告警提醒把仓库里的模式也修掉，不要长期依赖这个兜底。
       - name: 修正 rpcd 脚本执行位
         run: |
           f=root/usr/libexec/rpcd/luci.airoha_npu
@@ -68,8 +82,10 @@ jobs:
           cd /opt/sdk/openwrt-sdk-*/
           # 整个检出目录就是包本身，不要再取一层 luci-app-airoha-npu/。
           mkdir -p package/luci-app-airoha-npu
+          # .workbuddy-ai 是本地工作目录（离线测试脚本等），不能跟着进 SDK 树。
           tar -C "$GITHUB_WORKSPACE" \
             --exclude=./.git --exclude=./.github --exclude=./screenshots \
+            --exclude=./.workbuddy-ai \
             -cf - . | tar -C package/luci-app-airoha-npu -xf -
 
           # SDK 里通常只有 feeds.conf.default；scripts/feeds 要的是 feeds.conf。

@@ -6,7 +6,7 @@
 
 var callNpuStatus = rpc.declare({ object: 'luci.airoha_npu', method: 'getStatus' });
 var callPpeEntries = rpc.declare({ object: 'luci.airoha_npu', method: 'getPpeEntries' });
-var callTokenInfo = rpc.declare({ object: 'luci.airoha_npu', method: 'getTokenInfo' });
+var callWifiInfo = rpc.declare({ object: 'luci.airoha_npu', method: 'getWifiInfo' });
 var callFrameEngine = rpc.declare({ object: 'luci.airoha_npu', method: 'getFrameEngine' });
 var callSetGovernor = rpc.declare({ object: 'luci.airoha_npu', method: 'setGovernor', params: ['governor'] });
 var callSetMaxFreq = rpc.declare({ object: 'luci.airoha_npu', method: 'setMaxFreq', params: ['freq'] });
@@ -58,11 +58,19 @@ var viewCSS = '\
 ';
 
 /* ── Helpers ── */
+
+// Band index comes from the carrier frequency, not from the phy number: the
+// MT7916 registers one wiphy per band, and which index a phy gets is up to
+// probe order. A radio that reports 5180 MHz is 5 GHz whatever it is called.
 var bandNames = ['2.4 GHz', '5 GHz', '6 GHz'];
 
 var psePortMap = [
 	'CDM1', 'GDM1', 'GDM2', 'GDM3', 'PPE1', 'CDM2', 'CDM3', 'CDM4', 'PPE2', 'GDM4'
 ];
+
+function bandLabel(b) {
+	return bandNames[b] || (b >= 0 ? _('Band %d').format(b) : _('Unknown band'));
+}
 
 function fmtFreq(khz) { return (!khz || khz === 0) ? _('N/A') : (khz / 1000).toFixed(0) + ' MHz'; }
 function fmtK(n) {
@@ -87,20 +95,18 @@ function loadClass(pct) {
 	return pct > 80 ? 'error' : pct > 50 ? 'warn' : 'ok';
 }
 
-function getBandStats(ti, b) {
-	var c = Array.isArray(ti.station_counts) ? ti.station_counts : [];
-	for (var i=0;i<c.length;i++) if (c[i].band===b) return c[i];
-	return { band:b, count:0, tx_packets:0, tx_retries:0 };
-}
-
-function getTxQueue(ti, b) {
-	var q = Array.isArray(ti.tx_queues) ? ti.tx_queues : [];
-	for (var i=0;i<q.length;i++) if (q[i].band===b) return q[i];
+// The token pool, when the vendor patch that provides it is present: one
+// queue record per band, on the bands the pool actually reports. Absent on a
+// stock mt76 build, which only means the npu/dma marker is not drawn.
+function getBandQueue(ti, b) {
+	var q = (ti.token && Array.isArray(ti.token.queues)) ? ti.token.queues : [];
+	for (var i=0;i<q.length;i++) if (q[i].band === b) return q[i];
 	return null;
 }
 
 function bandHealth(s) {
-	if (!s || s.count===0) return { text:_('No clients'), cls:'idle' };
+	if (!s) return { text:_('No clients'), cls:'idle' };
+	if (!s.stations) return { text:_('No clients'), cls:'idle' };
 	if (!s.tx_packets) return { text:_('Idle'), cls:'idle' };
 	var r = s.tx_retries/(s.tx_packets+s.tx_retries);
 	return r>0.5 ? {text:_('Poor'),cls:'error'} : r>0.2 ? {text:_('Fair'),cls:'warn'} : {text:_('Good'),cls:'ok'};
@@ -112,25 +118,42 @@ function retryPct(s) {
 }
 
 /* ── Mini Band Chip (compact for FE diagram) ── */
-function renderBandChip(band, txQ, stats) {
-	var name = bandNames[band] || _('Band %d').format(band);
-	var h = bandHealth(stats);
-	var type = txQ ? txQ.type : '?';
+function renderBandChip(rec, queue) {
+	var h = bandHealth(rec);
+	var type = queue ? queue.type : null;
+	var line = [];
 
-	return E('div', { 'class': 'airoha-npu-pse-cell' }, [
-		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px' }, [
-			E('span', { 'class': 'airoha-npu-title', 'style': 'font-size:13px' }, name),
-			E('span', { 'class': 'airoha-npu-chip '+(type==='npu'?'airoha-npu-chip-npu':'airoha-npu-chip-off'), 'style': 'font-size:9px' }, type.toUpperCase())
-		]),
+	if (rec.channel) line.push('ch'+rec.channel);
+	if (rec.width) line.push(rec.width+' MHz');
+	if (rec.txpower) line.push(parseInt(rec.txpower)+' dBm');
+
+	// The interface names go in a tooltip: on this hardware each band is one
+	// wiphy and the AP interfaces are phyX-apN, so the name is the quickest
+	// way to confirm which radio a chip came from without spending width on
+	// it in a 150px cell. The backend hands `ifaces` over as one
+	// space-separated string, not as an array.
+	var ifstr = rec.ifaces ? String(rec.ifaces) : '';
+	return E('div', {
+		'class': 'airoha-npu-pse-cell',
+		'title': ifstr ? ifstr + (rec.phy ? ' (' + rec.phy + ')' : '') : null
+	}, [
+		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px' }, [
+			E('span', { 'class': 'airoha-npu-title', 'style': 'font-size:13px' }, bandLabel(rec.band)),
+			// The npu/dma marker states which path the vendor pool reports the
+			// band on. Without that pool there is nothing to claim, so the chip
+			// is left out rather than shown as an unknown.
+			type ? E('span', { 'class': 'airoha-npu-chip '+(type==='npu'?'airoha-npu-chip-npu':'airoha-npu-chip-off'), 'style': 'font-size:9px' }, type.toUpperCase()) : null
+		].filter(Boolean)),
+		line.length ? E('div', { 'class': 'airoha-npu-label', 'style': 'margin-bottom:4px' }, line.join(' · ')) : null,
 		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
 			E('span', { 'class': 'airoha-npu-'+h.cls, 'style': 'display:flex;align-items:center;gap:4px;font-weight:500' }, [
 				E('span', { 'class': 'airoha-npu-dot' }),
 				E('span', {}, h.text)
 			]),
-			E('span', { 'class': 'airoha-npu-muted' }, _('%d sta').format(stats.count)),
-			(stats.tx_packets > 0) ? E('span', { 'class': 'airoha-npu-muted' }, retryPct(stats)) : E('span')
+			E('span', { 'class': 'airoha-npu-muted' }, _('%d sta').format(rec.stations||0)),
+			(rec.tx_packets > 0) ? E('span', { 'class': 'airoha-npu-muted' }, retryPct(rec)) : E('span')
 		])
-	]);
+	].filter(Boolean));
 }
 
 /* ── Frame Engine Diagram (with WiFi bands, NPU, PPE flows) ── */
@@ -141,6 +164,9 @@ function renderFeDiagram(fe, ti, st) {
 	var ports = Array.isArray(fe.pse_ports) ? fe.pse_ports : [];
 
 	// Helper: GDM card
+	// The subtitle is whatever the board file says this port is, and nothing
+	// at all when it says nothing: a wrong label ("WAN (USXGMII 10G)" on a
+	// board whose WAN is PON) is worse than a bare GDM2.
 	function gdmCard(key, name, label, pse) {
 		var d = fe[key] || {};
 		var active = d.tx > 0 || d.rx > 0;
@@ -149,7 +175,7 @@ function renderFeDiagram(fe, ti, st) {
 				E('span', { 'class': 'airoha-npu-title' }, name),
 				E('span', { 'class': 'airoha-npu-label' }, pse)
 			]),
-			E('div', { 'class': 'airoha-npu-label', 'style': 'margin-bottom:6px' }, label),
+			label ? E('div', { 'class': 'airoha-npu-label', 'style': 'margin-bottom:6px' }, label) : null,
 			E('div', { 'style': 'display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px' }, [
 				E('span', { 'class': 'airoha-npu-muted' }, _('TX')), E('span', { 'class': 'airoha-npu-text', 'style': 'text-align:right' }, fmtK(d.tx)),
 				E('span', { 'class': 'airoha-npu-muted' }, _('RX')), E('span', { 'class': 'airoha-npu-text', 'style': 'text-align:right' }, fmtK(d.rx))
@@ -185,25 +211,27 @@ function renderFeDiagram(fe, ti, st) {
 		]);
 	}
 
-	// WiFi band chips for CDM4
-	var bandChips = [];
-	for (var b = 0; b < 3; b++) bandChips.push(renderBandChip(b, getTxQueue(ti, b), getBandStats(ti, b)));
+	// Band chips for CDM4. Built from what the radios actually report, so a
+	// dual-band box gets two chips and a wired-only box gets none at all.
+	var bands = Array.isArray(ti.bands) ? ti.bands : [];
+	var bandChips = bands.map(function(rec) { return renderBandChip(rec, getBandQueue(ti, rec.band)); });
 
-	// CDM4/WDMA + WiFi bands grouped
+	// CDM4/WDMA, with the wireless bands it feeds when there are any. On a
+	// wired-only board this stays a plain CDM4 counter card.
 	var p7 = ports[7] || { iq: 0, oq: 0, drops: 0 };
 	var cdm4WiFi = E('div', { 'class': 'airoha-npu-card' }, [
 		E('div', { 'style': 'display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px' }, [
 			E('span', { 'class': 'airoha-npu-title' }, 'CDM4 / WDMA'),
-			E('span', { 'class': 'airoha-npu-label' }, _('P7 WiFi DMA'))
+			E('span', { 'class': 'airoha-npu-label' }, bandChips.length ? _('P7 WiFi DMA') : 'P7')
 		]),
-		E('div', { 'style': 'display:flex;gap:12px;font-size:11px;margin-bottom:8px' }, [
+		E('div', { 'style': 'display:flex;gap:12px;font-size:11px;margin-bottom:'+(bandChips.length?'8px':'0') }, [
 			E('span', { 'class': 'airoha-npu-muted' }, 'IQ '+p7.iq),
 			E('span', { 'class': 'airoha-npu-muted' }, 'OQ '+p7.oq),
 			p7.drops > 0 ? E('span', { 'class': 'airoha-npu-error' }, _('Drop %s').format(fmtK(p7.drops))) : null
-		].filter(Boolean)),
-		// WiFi bands inside
+		].filter(Boolean))
+	].concat(bandChips.length ? [
 		E('div', { 'class': 'airoha-npu-band-grid' }, bandChips)
-	]);
+	] : []));
 
 	// NPU indicator
 	var npuActive = st.npu_loaded;
@@ -212,12 +240,15 @@ function renderFeDiagram(fe, ti, st) {
 			E('span', { 'class': 'airoha-npu-title' }, 'NPU'),
 			E('span', { 'class': 'airoha-npu-chip '+(npuActive?'airoha-npu-chip-on':'airoha-npu-chip-off') }, npuActive ? _('Active') : _('Off'))
 		]),
-		E('div', { 'class': 'airoha-npu-label', 'style': 'margin-bottom:4px' }, _('8x RISC-V via PCIe RAM')),
+		// Core count comes from the watchdog interrupt count; the "8x RISC-V"
+		// line it used to print was the W1700K's firmware, not a fact about
+		// the SoC.
+		(st.npu_cores > 0) ? E('div', { 'class': 'airoha-npu-label', 'style': 'margin-bottom:4px' }, _('%d RISC-V cores via PCIe RAM').format(st.npu_cores)) : null,
 		E('div', { 'style': 'font-size:11px' }, [
 			E('span', { 'class': 'airoha-npu-muted', 'style': 'margin-right:4px' }, _('Manages:')),
 			E('span', { 'class': 'airoha-npu-text' }, _('PPE init, WDMA rings, flow stats'))
 		])
-	]);
+	].filter(Boolean));
 
 	// PPE engines with flow count
 	var ppeCard = E('div', { 'class': 'airoha-npu-card airoha-npu-card-active' }, [
@@ -266,11 +297,11 @@ function renderFeDiagram(fe, ti, st) {
 				E('div', { 'class': 'airoha-npu-bar-fill airoha-npu-bar-'+loadClass(parseFloat(pseP)), 'style': 'width:'+pseP+'%' })
 			])
 		]),
-		// Row 1: GDM ports
+		// Row 1: GDM ports, labelled by the board file when it knows them
 		E('div', { 'class': 'airoha-npu-grid' }, [
-			gdmCard('gdm1', 'GDM1', _('Internal Switch (1G LAN3/4)'), 'P1'),
-			gdmCard('gdm2', 'GDM2', _('WAN (USXGMII 10G)'), 'P2'),
-			gdmCard('gdm4', 'GDM4', _('LAN2 (USXGMII 10G)'), 'P9')
+			gdmCard('gdm1', 'GDM1', st.gdm1 || '', 'P1'),
+			gdmCard('gdm2', 'GDM2', st.gdm2 || '', 'P2'),
+			gdmCard('gdm4', 'GDM4', st.gdm4 || '', 'P9')
 		]),
 		// Row 2: CDM1/CDM2 (CPU) + CDM4/WiFi
 		E('div', { 'class': 'airoha-npu-grid' }, [
@@ -454,15 +485,15 @@ function renderPpeRows(entries) {
 }
 
 /* ── Main View ── */
-// Only getStatus is mandatory. The PPE table needs debugfs, the WiFi token
-// info needs mt76 debugfs and the Frame Engine view needs devmem, and the
-// README lists all three as optional: a build without them has to show the
-// rest of the page, not a stack trace.
+// Only getStatus is mandatory. The PPE table needs debugfs, the wireless view
+// needs /sys/class/ieee80211 to have at least one phy, and the Frame Engine
+// view needs devmem, and the README lists all three as optional: a build
+// without them has to show the rest of the page, not a stack trace.
 function collect() {
 	return Promise.all([
 		L.resolveDefault(callNpuStatus(), {}),
 		L.resolveDefault(callPpeEntries(), {}),
-		L.resolveDefault(callTokenInfo(), {}),
+		L.resolveDefault(callWifiInfo(), {}),
 		L.resolveDefault(callFrameEngine(), {})
 	]);
 }
@@ -488,11 +519,20 @@ return view.extend({
 				E('h3',{},_('CPU Frequency')),
 				E('table',{'class':'table'},[
 					E('tr',{'class':'tr'},[ E('td',{'class':'td','width':'33%'},E('strong',{},_('Current Frequency'))), E('td',{'class':'td'}, renderFreqBar(st.cpu_hw_freq,st.cpu_min_freq,st.cpu_max_freq,st.pll_freq_mhz)) ]),
+					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('CPU Temperature'))), E('td',{'class':'td','id':'airoha-npu-temp'}, st.cpu_temp ? st.cpu_temp+' °C' : _('N/A')) ]),
 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Governor'))), E('td',{'class':'td'}, renderGovSelect(st.cpu_avail_governors,st.cpu_governor)) ]),
 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Max Frequency'))), E('td',{'class':'td'}, renderMaxFreqSelect(st.cpu_avail_freqs,st.cpu_max_freq)) ]),
 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('Overclock'))), E('td',{'class':'td'}, renderOcControls(st.soc, st.oc_min_mhz, st.oc_max_mhz)) ]),
 					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('CPU Cores'))), E('td',{'class':'td'},(st.cpu_count||0).toString()) ]),
-					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('SoC'))), E('td',{'class':'td'},socLabel(st.soc)) ])
+					E('tr',{'class':'tr'},[ E('td',{'class':'td'},E('strong',{},_('SoC'))), E('td',{'class':'td'},socLabel(st.soc)) ]),
+					E('tr',{'class':'tr'},[
+						E('td',{'class':'td'},E('strong',{},_('Board'))),
+						E('td',{'class':'td'},[
+							st.model ? st.model : _('Unrecognised'),
+							' ',
+							E('span',{'class':'airoha-npu-muted','style':'font-size:85%'}, st.compat ? '(' + st.compat + ')' : '')
+						])
+					])
 				])
 			]),
 
@@ -533,6 +573,7 @@ return view.extend({
 				var entries = Array.isArray(ppe.entries)?ppe.entries:[];
 
 				updateFreqBar(st.cpu_hw_freq,st.cpu_min_freq,st.cpu_max_freq,st.pll_freq_mhz);
+				var tp=document.getElementById('airoha-npu-temp'); if(tp) tp.textContent = st.cpu_temp ? st.cpu_temp+' °C' : _('N/A');
 				var gs=document.getElementById('airoha-npu-governor-select'); if(gs&&!gs.matches(':focus')) gs.value=st.cpu_governor||'';
 				var fs=document.getElementById('airoha-npu-maxfreq-select'); if(fs&&!fs.matches(':focus')) fs.value=(st.cpu_max_freq||0).toString();
 
