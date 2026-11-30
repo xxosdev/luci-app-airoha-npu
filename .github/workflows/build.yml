@@ -72,10 +72,23 @@ jobs:
           sudo timedatectl set-timezone Asia/Shanghai
           sudo apt-get install -y zstd
           base="https://downloads.openwrt.org/snapshots/targets/airoha/${{ matrix.subtarget }}"
+          listing="$(curl -fsSL "$base/")"
           # 快照文件名里的 gcc 版本会变，取目录里最新的那一个，不要写死。
-          # 用 grep -m1 而不是 `| head -n1`：后者会让 grep 吃 SIGPIPE，
-          # 配上 set -o pipefail 会莫名其妙地整步失败。
-          sdk="$(curl -fsSL "$base/" | grep -m1 -oE 'openwrt-sdk-airoha-${{ matrix.subtarget }}_[^"]+\.tar\.zst')"
+          #
+          # 不能用 `grep -o ... | head -n1`：head 拿到一行就关管道，grep 写第二行
+          # 时吃 SIGPIPE，配 set -o pipefail 整步失败。
+          # 也不能用 `grep -m1 -o ...`：目录页里同一个文件名出现两次（href 一次、
+          # 链接文字一次），而且在同一行上，-m1 只限制“匹配的行数”，管不住同一行
+          # 里的多个匹配，变量会装成两行，拼进 URL 就是
+          # `curl: (3) URL rejected: Malformed input to a URL function`。
+          # sort -u 去重、tail 取最后一行，两者都会读到底，没有提前退出。
+          sdk="$(printf '%s\n' "$listing" \
+                 | grep -oE 'openwrt-sdk-airoha-${{ matrix.subtarget }}_[^"]+\.tar\.zst' \
+                 | sort -u | tail -n 1)"
+          case "$sdk" in
+            openwrt-sdk-airoha-*.tar.zst) ;;
+            *) echo "在 $base/ 里没找到 SDK 包" >&2; exit 1 ;;
+          esac
           echo "使用 SDK: $sdk"
           curl -fsSL -o /tmp/sdk.tar.zst "$base/$sdk"
           mkdir -p /opt/sdk
