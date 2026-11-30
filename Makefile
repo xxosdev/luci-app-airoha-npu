@@ -35,7 +35,7 @@ LUCI_DEPENDS:=+luci-base @TARGET_airoha
 
 # rpcd execs /usr/libexec/rpcd/luci.airoha_npu directly and luci.mk installs
 # root/ with `cp -pR`, so the mode recorded in the checkout is the mode that
-# ends up in the ipk. That file is committed as 100755; if a clone ever loses
+# ends up in the package. That file is committed as 100755; if a clone ever loses
 # the bit, the package still installs but rpcd cannot run the plugin: `list`
 # produces nothing, the object gets no methods, every ubus call fails and the
 # page renders completely empty ("unrecognised SoC"). This hook keeps such an

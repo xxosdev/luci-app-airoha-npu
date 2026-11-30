@@ -87,18 +87,25 @@ Any other board still works: the model row says `Unrecognised` and prints the ra
 
 ### From a release
 
-Releases carry three packages in two formats — pick the one that matches your
-firmware's package manager:
+Releases carry three packages, all in `apk` format:
 
-| File | For | Install |
-|------|-----|---------|
-| `luci-app-airoha-npu-*.apk` | OpenWrt **25.12+** (apk) | `apk add --allow-untrusted ./luci-app-airoha-npu-*.apk` |
-| `luci-app-airoha-npu_*.ipk` | OpenWrt **24.10 and older** (opkg) | `opkg install luci-app-airoha-npu_*.ipk` |
-| `luci-i18n-airoha-npu-zh-cn[-_]*` | Simplified Chinese | same manager as above |
-| `luci-i18n-airoha-npu-es[-_]*` | Spanish | same manager as above |
+| File | What it is | Install |
+|------|------------|---------|
+| `luci-app-airoha-npu-*.apk` | the page and its rpcd backend | `apk add --allow-untrusted ./luci-app-airoha-npu-*.apk` |
+| `luci-i18n-airoha-npu-zh-cn-*.apk` | Simplified Chinese translation | install together with the above |
+| `luci-i18n-airoha-npu-es-*.apk` | Spanish translation | install together with the above |
 
 All of them are `Architecture: all`, so the same file fits the AN7581 and the
-AN7583; only the package format depends on the firmware.
+AN7583.
+
+Only `apk` is published: the `airoha` target exists in OpenWrt snapshots alone —
+it is not in the 24.10 tree and not in the 25.12 release target list either — so
+no opkg-based firmware for these boards exists and an `.ipk` would have nothing
+to install onto. Building the package from source in an opkg-based tree still
+produces an `.ipk`; it is just not something CI can ship.
+
+The page and the translations are separate packages. Installing only the first
+one leaves the UI in English — install both.
 
 ### From OpenWrt build
 
@@ -175,20 +182,19 @@ Requirements) — for example a missing cpufreq policy or a kernel without the
 
 ### The package will not install
 
-Both formats are `Architecture: all` and contain only shell, JavaScript and
+The package is `Architecture: all` and contains only shell, JavaScript and
 compiled catalogs, so nothing is tied to a kernel or an ABI. What *is* tied to
 the firmware is the package manager:
 
 ```sh
-apk --version      # apk-tools 3.x → use the .apk
-opkg --version     # opkg         → use the .ipk
+apk --version      # apk-tools → .apk (every airoha firmware today)
+opkg --version     # opkg      → .ipk, only if you built it yourself from source
 ```
 
 A `.apk` built by the snapshot SDK carries no version pin beyond
 `Depends: luci-base`, so it installs on any apk-based LuCI of the same major
 version. `apk add --allow-untrusted` is needed because the package is not in a
-signed repository; if `apk` refuses it, install the `.ipk` instead after
-checking that the firmware really is opkg-based.
+signed repository.
 
 ## Translations
 
@@ -208,7 +214,7 @@ through its uci-defaults script, so it appears in *System → System → Languag
 and Interface* without extra configuration:
 
 ```sh
-opkg install luci-i18n-airoha-npu-zh-cn_*.ipk
+apk add --allow-untrusted ./luci-i18n-airoha-npu-zh-cn-*.apk
 # then pick 简体中文 in System -> System and log in again
 ```
 
@@ -221,7 +227,7 @@ needs that host tool first — otherwise the i18n packages fail with
 ```sh
 ./scripts/feeds update -a
 ./scripts/feeds install luci-base
-make package/feeds/luci/luci-base/host/compile   # provides staging_dir/host/bin/po2lmo
+make package/feeds/luci/luci-base/host/compile   # provides po2lmo under staging_dir/hostpkg/bin or staging_dir/host/bin
 
 # either in menuconfig: LuCI -> Translations -> Simplified Chinese (zh_Hans)
 # or directly:
@@ -230,9 +236,11 @@ make defconfig
 make package/luci-app-airoha-npu/compile V=s
 ```
 
-The package format follows the SDK: OpenWrt 25.12 and newer emit `.apk`
-(`CONFIG_USE_APK=y`), 24.10 and older emit `.ipk`. Flip `CONFIG_USE_APK` in
-`.config` to build the other one.
+The package format follows the SDK: an SDK from a tree that uses apk (snapshots,
+25.12 and newer) emits `.apk`; one from an opkg-based tree (24.10 and older)
+emits `.ipk`. That is `CONFIG_USE_APK`, and it comes set per tree — flipping it
+by hand in `.config` does not survive `make defconfig`, so use the SDK that
+matches the firmware instead.
 
 ### Adding or changing strings
 
@@ -345,6 +353,10 @@ luci-app-airoha-npu/
 - Catalogs regenerated: `CPU Temperature`, `Board`, `Unrecognised`,
   `Unknown band`, `%d RISC-V cores via PCIe RAM` added, the four hardcoded
   GDM label strings dropped
+- **CI publishes `.apk` only.** The `ipk` matrix entry never had a target to
+  serve: the `airoha` target is not in 24.10 and not in the 25.12 release tree,
+  so `CONFIG_USE_APK` could not even be turned off in a snapshot SDK. Building
+  from source in an opkg tree still yields an `.ipk`
 
 ### v1.0.2
 - Releases now ship **both** `.apk` (OpenWrt 25.12+) and `.ipk` (24.10 and

@@ -16,7 +16,7 @@ jobs:
     name: airoha/${{ matrix.subtarget }} ${{ matrix.format }}
     runs-on: ubuntu-latest
     strategy:
-      # 四个组合互相独立，一个失败不要取消其它的
+      # 两个组合互相独立，一个失败不要取消其它的
       fail-fast: false
       matrix:
         # 包对 AN7581 和 AN7583 都适用：@TARGET_airoha 是 target 级依赖，
@@ -24,11 +24,14 @@ jobs:
         subtarget:
           - an7581
           - an7583
-        # 25.12 起发行版改用 apk（快照 SDK 默认就是 apk）；ipk 留给 24.10 及
-        # 更早的固件。构建系统靠 CONFIG_USE_APK 切换，两条路都在同一份 SDK 里。
+        # 只出 apk。airoha 这个 target 目前只存在于快照里——24.10 的
+        # releases/*/targets/ 下没有 airoha，25.12.6 的 target 列表里也没有，
+        # 也就是说这批设备上根本没有基于 opkg 的固件存在。从快照 SDK 里关掉
+        # CONFIG_USE_APK 编出来的 ipk 没人能装，纯属给 CI 加时长和故障源。
+        # （快照 SDK 里这个开关还关不掉，defconfig 会把 default y 恢复回去，
+        # 试过一次直接卡在配置断言上。等哪天有正式版带 airoha 了再说。）
         format:
           - apk
-          - ipk
     steps:
       - name: 检出源码
         uses: actions/checkout@v4
@@ -111,8 +114,8 @@ jobs:
           ./scripts/feeds update -a
 
           # 语言包由 luci.mk 生成，安装阶段要调用 po2lmo。po2lmo 不在 SDK 里，
-          # 它由 luci feed 的 luci-base 通过 host build 编进
-          # staging_dir/host/bin/，所以 luci-base 必须先被 feeds install 进来。
+          # 它由 luci feed 的 luci-base 通过 host build 编出来，所以 luci-base
+          # 必须先被 feeds install 进来。
           ./scripts/feeds install luci-base
 
           printf '%s\n' \
@@ -122,26 +125,18 @@ jobs:
             'CONFIG_LUCI_LANG_es=y' \
             'CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn=y' \
             'CONFIG_PACKAGE_luci-i18n-airoha-npu-es=y' >> .config
-          # 只动 USE_APK 这一项，SDK 自带的 target/subtarget 选择必须原样保留，
-          # 否则 defconfig 会挑回默认目标，包就变成不可选的了。
-          if [ -f .config ]; then
-            sed -i '/^CONFIG_USE_APK=/d; /^# CONFIG_USE_APK is not set/d' .config
-          fi
-          if [ "${{ matrix.format }}" = apk ]; then
-            echo 'CONFIG_USE_APK=y' >> .config
-          else
-            echo '# CONFIG_USE_APK is not set' >> .config
-          fi
           make defconfig
 
-          if [ "${{ matrix.format }}" = apk ]; then
-            grep -qx 'CONFIG_USE_APK=y' .config \
-              || { echo 'apk 模式没生效（CONFIG_USE_APK）' >&2; exit 1; }
-          else
-            grep -qx '# CONFIG_USE_APK is not set' .config \
-              || { echo 'ipk 模式没生效（CONFIG_USE_APK）' >&2; exit 1; }
-          fi
-          grep -E 'CONFIG_USE_APK|CONFIG_LUCI_LANG_(zh_Hans|es)|CONFIG_PACKAGE_luci-i18n-airoha' .config
+          # 包没被选上通常意味着它的 Makefile 没被 include/scan.mk 扫到
+          # （比如仓库里多了一层同名目录，或 include 路径写错），这时后面的
+          # 编译会一路"成功"却什么都不产出，比直接失败更难查。
+          for opt in CONFIG_PACKAGE_luci-app-airoha-npu \
+                     CONFIG_PACKAGE_luci-i18n-airoha-npu-zh-cn; do
+            grep -qx "$opt=y" .config \
+              || { echo "配置里没有 $opt：检查 Makefile 是否被扫到、语言包是否启用" >&2; exit 1; }
+          done
+          # 打印实际生效的几项，出问题时日志里能直接看到，不用去翻 .config。
+          grep -E 'CONFIG_USE_APK|CONFIG_LUCI_LANG_(zh_Hans|es)|CONFIG_PACKAGE_luci-i18n-airoha' .config || true
 
       - name: 编译
         run: |
@@ -149,12 +144,21 @@ jobs:
           cd /opt/sdk/openwrt-sdk-*/
           fmt="${{ matrix.format }}"
 
-          # po2lmo / jsmin：luci-base 的 host build，装到 staging_dir/host/bin。
-          # 少了这一步，i18n 包会以 `po2lmo: command not found` 失败。
+          # po2lmo / jsmin：luci-base 的 host build 产物。少了这一步，i18n 包会
+          # 以 `po2lmo: command not found` 失败。
+          #
+          # 装在哪个目录取决于 luci 的版本：老版本走 host 构建，落在
+          # staging_dir/host/bin；现在 luci-base 是 HOSTPKG（有自己的
+          # PKG_BUILD_DEPENDS 和 hostpkg 构建目录），落在 staging_dir/hostpkg/bin。
+          # 两个都找一遍，别写死。
           make package/feeds/luci/luci-base/host/compile V=s -j1
-          test -x staging_dir/host/bin/po2lmo \
-            || { echo 'luci-base host build 没产出 po2lmo' >&2; exit 1; }
-          ls -l staging_dir/host/bin/po2lmo
+          po2lmo=''
+          for d in staging_dir/hostpkg/bin staging_dir/host/bin; do
+            if [ -x "$d/po2lmo" ]; then po2lmo="$d/po2lmo"; break; fi
+          done
+          [ -n "$po2lmo" ] \
+            || { echo 'luci-base host build 没产出 po2lmo（host 和 hostpkg 下都没有）' >&2; exit 1; }
+          ls -l "$po2lmo"
 
           # package/<目录>/compile 会把这个 Makefile 里所有已启用的包都编出来：
           # 主程序 + 两个 luci-i18n 包（它们由上面的 CONFIG_LUCI_LANG_* 打开）。
@@ -183,7 +187,7 @@ jobs:
           path: artifacts/*
 
   # 三个包都是 Architecture: all（luci.mk 在没有 src/Makefile 时把 PKGARCH 定为
-  # all），所以 an7581 和 an7583 同名产物内容等价，合并时自然去重；apk 和 ipk
+  # all），所以 an7581 和 an7583 列出来的同名产物内容等价，合并时自然去重。
   release:
     name: 发布
     needs: build
@@ -213,24 +217,22 @@ jobs:
           tag_name: ${{ github.ref_name }}
           files: |
             artifacts/*.apk
-            artifacts/*.ipk
           body: |
             ## luci-app-airoha-npu ${{ github.ref_name }}
 
-            | 文件 | 用于 | 安装 |
+            | 文件 | 用途 | 安装 |
             |------|------|------|
-            | `luci-app-airoha-npu-*.apk` | OpenWrt **25.12+**（apk） | `apk add --allow-untrusted ./luci-app-airoha-npu-*.apk` |
-            | `luci-app-airoha-npu_*.ipk` | OpenWrt **24.10 及更早**（opkg） | `opkg install luci-app-airoha-npu_*.ipk` |
-            | `luci-i18n-airoha-npu-zh-cn[-_]*` | 简体中文语言包 | 同上面各自的包管理器 |
-            | `luci-i18n-airoha-npu-es[-_]*` | 西班牙语语言包 | 同上 |
+            | `luci-app-airoha-npu-*.apk` | 主程序（LuCI 界面 + rpcd 后端） | `apk add --allow-untrusted ./luci-app-airoha-npu-*.apk` |
+            | `luci-i18n-airoha-npu-zh-cn-*.apk` | 简体中文语言包 | 见下，和主程序一起装 |
+            | `luci-i18n-airoha-npu-es-*.apk` | 西班牙语语言包 | 同上 |
 
             三个包都是 `Architecture: all`，**AN7581 与 AN7583 共用同一份**，不用按 SoC
-            挑版本；只要按固件版本挑 `apk` 还是 `ipk`。
+            挑版本。这里只出 `apk`：airoha 这个 target 目前只存在于快照里，24.10 和
+            25.12 正式版的 target 列表里都没有它，也就是说这批设备上不存在基于
+            opkg 的固件，没有 ipk 可装。
 
             主程序和语言包是两个包，**只装主程序界面会退回英文**，两个要一起装：
 
             `apk add --allow-untrusted ./luci-app-airoha-npu-*.apk ./luci-i18n-airoha-npu-zh-cn-*.apk`
-
-            `opkg install luci-app-airoha-npu_*.ipk luci-i18n-airoha-npu-zh-cn_*.ipk`
 
             装完到「系统 - 系统 - 语言和界面」选简体中文，保存并应用后重新登录。
