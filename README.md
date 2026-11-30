@@ -83,6 +83,32 @@ Any other board still works: the model row says `Unrecognised` and prints the ra
 
 `/tmp/sysinfo/model` is not used for identification: it is a vendor string that changes with the SKU while the compatible string stays put.
 
+### PLL readback, measured on an HG5585F CU
+
+The CPU PLL is decoded as `pcw * 50` (posdiv 0) or `pcw * 25` (posdiv 1), from
+bits `[31:24]` of `0x1fa202b4` and bits `[6:4]` of `0x1fa202b8`. Walking all 15
+OPPs with the `userspace` governor confirms the model and the split that
+`set_overclock()` uses:
+
+| Requested | PCW register | PCW | posdiv | Readback |
+|-----------|--------------|-----|--------|----------|
+| 500–950 MHz | `0x14000000` … `0x26000000` | 20…38 | 1 (`f/25`) | exact, every step |
+| 1000 MHz | `0x14000000` | 20 | 0 (`f/50`) | exact |
+| 1200 MHz | `0x18000000` | 24 | 0 | exact |
+
+So the boundary really is at 1000 MHz: below it the step is 25 MHz and posdiv
+identifies it, at and above it the step doubles. `0x1fa20268` (write protect)
+reads `0x00000000` in normal operation, i.e. locked — the `0x12` unlock magic is
+only written for the duration of a `setOverclock` call.
+
+**`scaling_cur_freq` / `cpuinfo_cur_freq` are not a hardware readback on this
+board**: under `ondemand` they have been seen reporting 1200 MHz while the PLL
+was at 900 MHz, a frequency the OPP table does contain. The page therefore only
+prints the PLL value when it is *above* the cpufreq ceiling, where it means an
+overclock; for everything else it shows the cpufreq figure, and a mismatch is
+invisible rather than alarming. When the two disagree, the PLL is the one that
+describes the silicon.
+
 ## Installation
 
 ### From a release
