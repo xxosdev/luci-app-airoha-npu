@@ -2,12 +2,11 @@
 
 Real-time monitoring and management dashboard for the Airoha AN7581 and AN7583 SoCs on OpenWrt. Covers NPU offload, CPU frequency and temperature, the wireless hardware the board actually carries, Frame Engine internals, and PPE flow tables.
 
-**[Download](https://github.com/rchen14b/luci-app-airoha-npu/releases/latest)**
+**[Download](https://github.com/xxosdev/luci-app-airoha-npu/releases/latest)**
 
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%2B-brightgreen.svg)
 ![Version](https://img.shields.io/badge/version-1.1.0-orange.svg)
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow?style=flat&logo=buy-me-a-coffee)](https://buymeacoffee.com/rchen14b)
 
 ## Screenshots
 
@@ -108,7 +107,7 @@ The LuCI feed has to be installed first: the package build includes
 
 ```sh
 # Add to your build tree
-git clone https://github.com/rchen14b/luci-app-airoha-npu.git package/luci-app-airoha-npu
+git clone https://github.com/xxosdev/luci-app-airoha-npu.git package/luci-app-airoha-npu
 
 # Enable in menuconfig
 make menuconfig
@@ -127,7 +126,7 @@ out of images that do not ask for it:
 
 ```sh
 # clone anywhere, then point a feed at the directory holding the clone
-git clone https://github.com/rchen14b/luci-app-airoha-npu.git ~/openwrt-feeds/luci-app-airoha-npu
+git clone https://github.com/xxosdev/luci-app-airoha-npu.git ~/openwrt-feeds/luci-app-airoha-npu
 echo "src-link airoha $HOME/openwrt-feeds" >> feeds.conf
 
 ./scripts/feeds update airoha
@@ -390,3 +389,10 @@ Apache-2.0
 ## Author
 
 Ryan Chen — Created for W1700K router (Airoha AN7581 + MT7996 BE19000)
+
+This tree is maintained at
+[xxosdev/luci-app-airoha-npu](https://github.com/xxosdev/luci-app-airoha-npu).
+It starts from Ryan Chen's v1.0.2 and carries the 1.1.0 changes listed above:
+board identification, CPU temperature, a wireless section that enumerates
+radios instead of reading an mt76 debugfs node that only exists in a vendor
+patch, and hardened PLL register access.

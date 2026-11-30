@@ -131,7 +131,7 @@ def po_header(lang, team, plural):
         'msgstr ""\n'
         f'"Project-Id-Version: {PKG}\\n"\n'
         '"Report-Msgid-Bugs-To: '
-        'https://github.com/rchen14b/luci-app-airoha-npu/issues\\n"\n'
+        'https://github.com/xxosdev/luci-app-airoha-npu/issues\\n"\n'
         '"POT-Creation-Date: 2026-11-14 00:47+0800\\n"\n'
         '"PO-Revision-Date: 2026-11-14 00:47+0800\\n"\n'
         '"Last-Translator: Ryan Chen <rchen14b@gmail.com>\\n"\n'

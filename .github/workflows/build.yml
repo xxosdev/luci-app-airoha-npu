@@ -6,6 +6,11 @@ on:
     tags:
       - '*'
 
+# softprops/action-gh-release 要往 releases 里写，默认的 GITHUB_TOKEN 没有这个
+# 权限，会以 "Resource not accessible by integration" 失败。
+permissions:
+  contents: write
+
 jobs:
   build:
     name: airoha/${{ matrix.subtarget }} ${{ matrix.format }}
@@ -185,7 +190,9 @@ jobs:
       - name: 发布
         uses: softprops/action-gh-release@v2
         with:
-          token: ${{ secrets.c8 }}
+          # 用仓库自带的 GITHUB_TOKEN（配合上面的 permissions），不要指向某个
+          # 人的 PAT：换仓库、换账号时那类 secret 不存在，发布就会静默失败。
+          token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.ref_name }}
           files: |
             artifacts/*.apk
