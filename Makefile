@@ -13,7 +13,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_VERSION:=1.1.0
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
@@ -41,10 +41,18 @@ LUCI_DEPENDS:=+luci-base @TARGET_airoha
 # page renders completely empty ("unrecognised SoC"). This hook keeps such an
 # install working. The rest repeats luci.mk's default postinst, which defining
 # our own replaces.
+#
+# The htdocs chmod is a different story: when CONFIG_LUCI_JSMIN is on, luci.mk
+# minifies every .js in place with `jsmin < src > src.o; mv src.o src`, and the
+# shell redirect creates src.o as 0666 & ~umask. The result is a world-writable
+# file in /www while every other installed file stays 0644. Harmless (uhttpd
+# only reads it, and LuCI runs as root), but it is the kind of mode that shows
+# up in a hardening audit, so pin it.
 define Package/luci-app-airoha-npu/postinst
 #!/bin/sh
 [ -n "$${IPKG_INSTROOT}" ] || {
 	chmod 755 /usr/libexec/rpcd/luci.airoha_npu 2>/dev/null
+	chmod 644 /www/luci-static/resources/view/airoha_npu/*.js 2>/dev/null
 	rm -f /tmp/luci-indexcache.*
 	rm -rf /tmp/luci-modulecache/
 	/etc/init.d/rpcd reload 2>/dev/null
