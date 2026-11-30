@@ -171,7 +171,6 @@ jobs:
 
   # 三个包都是 Architecture: all（luci.mk 在没有 src/Makefile 时把 PKGARCH 定为
   # all），所以 an7581 和 an7583 同名产物内容等价，合并时自然去重；apk 和 ipk
-  # 扩展名不同，会一起发出去。
   release:
     name: 发布
     needs: build
@@ -192,6 +191,11 @@ jobs:
         with:
           # 用仓库自带的 GITHUB_TOKEN（配合上面的 permissions），不要指向某个
           # 人的 PAT：换仓库、换账号时那类 secret 不存在，发布就会静默失败。
+          #
+          # 这里的 body 是纯 markdown 文本，刻意不用 ``` 代码围栏：带围栏的那一版
+          # 会让整个 workflow 文件不被 GitHub 注册（Actions 页面只剩模板选择器，
+          # 连 Run workflow 都没有），逐行二分才定位到围栏块内的内容。命令改用
+          # 行内代码，效果一样，也不踩这个坑。
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.ref_name }}
           files: |
@@ -207,17 +211,13 @@ jobs:
             | `luci-i18n-airoha-npu-zh-cn[-_]*` | 简体中文语言包 | 同上面各自的包管理器 |
             | `luci-i18n-airoha-npu-es[-_]*` | 西班牙语语言包 | 同上 |
 
-            三个包都是 `Architecture: all`，**AN7581 与 AN7583 共用同一份**，不用按
-            SoC 挑版本；只要按固件版本挑 `apk` 还是 `ipk`。
+            三个包都是 `Architecture: all`，**AN7581 与 AN7583 共用同一份**，不用按 SoC
+            挑版本；只要按固件版本挑 `apk` 还是 `ipk`。
 
-            主程序和语言包是两个包，**只装主程序界面会退回英文**：
+            主程序和语言包是两个包，**只装主程序界面会退回英文**，两个要一起装：
 
-            ```sh
-            # 25.12+ / apk
-            apk add --allow-untrusted ./luci-app-airoha-npu-*.apk ./luci-i18n-airoha-npu-zh-cn-*.apk
+            `apk add --allow-untrusted ./luci-app-airoha-npu-*.apk ./luci-i18n-airoha-npu-zh-cn-*.apk`
 
-            # 24.10 及更早 / opkg
-            opkg install luci-app-airoha-npu_*.ipk luci-i18n-airoha-npu-zh-cn_*.ipk
+            `opkg install luci-app-airoha-npu_*.ipk luci-i18n-airoha-npu-zh-cn_*.ipk`
 
-            # 然后：系统 -> 系统 -> 语言和界面 选「简体中文」，保存并应用后重新登录
-            ```
+            装完到「系统 - 系统 - 语言和界面」选简体中文，保存并应用后重新登录。
