@@ -101,13 +101,18 @@ identifies it, at and above it the step doubles. `0x1fa20268` (write protect)
 reads `0x00000000` in normal operation, i.e. locked — the `0x12` unlock magic is
 only written for the duration of a `setOverclock` call.
 
-**`scaling_cur_freq` / `cpuinfo_cur_freq` are not a hardware readback on this
-board**: under `ondemand` they have been seen reporting 1200 MHz while the PLL
-was at 900 MHz, a frequency the OPP table does contain. The page therefore only
-prints the PLL value when it is *above* the cpufreq ceiling, where it means an
-overclock; for everything else it shows the cpufreq figure, and a mismatch is
-invisible rather than alarming. When the two disagree, the PLL is the one that
-describes the silicon.
+**`scaling_cur_freq` and the PLL are sampled at different instants.** Under
+`ondemand` the two routinely differ by one or two OPP steps, and the sign is not
+consistent — ten consecutive pairs on an HG5585F CU gave 550/850, 900/800,
+850/900, 900/900, 850/900, 1200/1000, 900/850, 850/800, 850/800, 800/800. That
+is a sampling race, not a decoding error: with the `userspace` governor pinning
+each of the 15 OPPs one at a time, the two agree **exactly** on every one of
+them, and the difference only appears while the clock is moving between sysfs
+being read and the PLL registers being read.
+
+The page is built around that: it prints the PLL value only when it is *above*
+the cpufreq ceiling, where it can only mean an overclock. Everywhere else it
+shows the cpufreq figure, so a race between the two never surfaces as an alarm.
 
 ## Installation
 
