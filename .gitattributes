@@ -1,5 +1,5 @@
 # Auto detect text files and perform LF normalization
-* text=auto
+* text=auto eol=lf
 
 # These end up on the router byte for byte. A CRLF checkout would break the
 # rpcd script's shebang, and would turn every catalog edit into a whole-file
