@@ -1,0 +1,323 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:393
+msgid "%d MHz is above %d MHz, which is as far as this has been tested. The "
+"board may run unstable or stop responding until it is power cycled."
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:130
+msgid "%d sta"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:263
+msgid "%d used / %d free (%s%%)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:510
+msgid "%s (%d regions)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:508
+msgid "%s | %s | %d cores"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:215
+msgid "8x RISC-V via PCIe RAM"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:213
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:505
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:540
+msgid "Active"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:505
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:540
+msgid "Active (%s)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:484
+msgid "Airoha SoC Status"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:415
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:438
+msgid "Apply"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:405
+msgid "Applying..."
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:116
+msgid "Band %d"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:230
+msgid "Bound"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:494
+msgid "CPU Cores"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:277
+msgid "CPU DMA 1"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:278
+msgid "CPU DMA 2"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:488
+msgid "CPU Frequency"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:410
+msgid "CPU set to %d MHz"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:181
+msgid "CPU: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:395
+msgid "Cancel"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:392
+msgid "Confirm overclock"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:397
+msgid "Continue"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:350
+msgid "Could not set the governor: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:371
+msgid "Could not set the maximum frequency: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:490
+msgid "Current Frequency"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:441
+msgid "Direct PLL write, %d-%d MHz. Tested up to %d MHz."
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:202
+msgid "Drop %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:348
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:369
+msgid "Error: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
+msgid "Ethernet"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:408
+msgid "Failed: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:106
+msgid "Fair"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:507
+msgid "Firmware / Clock / Cores"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:514
+msgid "Frame Engine"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:106
+msgid "Good"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:491
+msgid "Governor"
+msgstr ""
+
+#: luci-app-airoha-npu/root/usr/share/rpcd/acl.d/luci-app-airoha-npu.json:3
+msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:176
+msgid "HW Offload: %s%%"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:182
+msgid "HWF: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:104
+msgid "Idle"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
+msgid "Index"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:271
+msgid "Internal Switch (1G LAN3/4)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:273
+msgid "LAN2 (USXGMII 10G)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:217
+msgid "Manages:"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:492
+msgid "Max Frequency"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:311
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:344
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:357
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:508
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:508
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:67
+msgid "N/A"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:501
+msgid "NPU & Offload Engine"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:503
+msgid "NPU Status"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
+msgid "New Flow"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:103
+msgid "No clients"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:506
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:540
+msgid "Not Active"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:423
+msgid "Not available: unrecognised SoC"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:213
+msgid "Off"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:524
+msgid "Original Flow"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:493
+msgid "Overclock"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:412
+msgid "Overclock request failed: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:197
+msgid "P7 WiFi DMA"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:225
+msgid "PPE Engines"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:520
+msgid "PPE Flow Offload Entries"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:218
+msgid "PPE init, WDMA rings, flow stats"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:287
+msgid "PSE Port Queue Status"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:262
+msgid "PSE Shared Buffer"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:106
+msgid "Poor"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:155
+msgid "RX"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:159
+msgid "RX Drop"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:509
+msgid "Reserved Memory"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:495
+msgid "SoC"
+msgstr ""
+
+#: luci-app-airoha-npu/root/usr/share/luci/menu.d/luci-app-airoha-npu.json:3
+msgid "SoC Status"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
+msgid "State"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:154
+msgid "TX"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:157
+msgid "TX Drop"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:183
+msgid "TX: %s"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:433
+msgid "The frequency must be between %d and %d MHz"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:234
+msgid "Total"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:523
+msgid "Type"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:379
+msgid "Unknown"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:272
+msgid "WAN (USXGMII 10G)"
+msgstr ""
+
+#: luci-app-airoha-npu/htdocs/luci-static/resources/view/airoha_npu/status.js:138
+msgid "devmem is not available on this build"
+msgstr ""
+
